@@ -24,6 +24,21 @@ window.calendizer = (function () {
         return el.dataset.day + "|" + (START + slotIndex(el, y, dy) * 30);
     }
 
+    // Bordo sinistro/destro del calendario durante il trascinamento di un'attività: dopo 0,5 s si va alla pagina
+    // precedente/successiva (e si continua a sfogliare finché il cursore resta lì), così il drop può finire su un'altra pagina
+    const EDGE = 30, FLIP_MS = 500;
+    let flip = null; // { dir, timer }
+    function stopFlip() { if (flip) { clearTimeout(flip.timer); flip = null; } }
+    function edgeFlip(x, y) {
+        const cal = document.querySelector('.grid, .month'), r = cal && cal.getBoundingClientRect();
+        const dir = !drag || !r || y < r.top || y > r.bottom ? 0 : x < r.left + EDGE ? -1 : x > r.right - EDGE ? 1 : 0;
+        if (flip && flip.dir === dir) return;
+        stopFlip();
+        if (!dir) return;
+        const tick = () => { if (dotnet) dotnet.invokeMethodAsync('Page', dir); flip.timer = setTimeout(tick, FLIP_MS); };
+        flip = { dir, timer: setTimeout(tick, FLIP_MS) };
+    }
+
     function hideGhost() { if (ghost) { ghost.remove(); ghost = null; } }
 
     // Anteprima della destinazione: rettangolo che occupa lo slot e si divide lo spazio con le attività già presenti.
@@ -54,6 +69,8 @@ window.calendizer = (function () {
         const isAct = a.classList.contains('act');
         drag = { id: a.dataset.id, dy: isAct ? e.clientY - a.getBoundingClientRect().top : undefined };
         if (isAct) drag.slots = Math.max(1, Math.round(+a.dataset.min / 30));
+        // cambiando pagina Blazor può togliere l'elemento trascinato dal DOM: allora il dragend arriva solo a lui, non al document
+        a.addEventListener('dragend', endDrag, { once: true });
         e.dataTransfer.setData('text/plain', 'act');
         e.dataTransfer.effectAllowed = 'move';
     });
@@ -62,11 +79,12 @@ window.calendizer = (function () {
         e.preventDefault();
         e.dataTransfer.dropEffect = drag ? 'move' : 'copy';
         showGhost(e.clientX, e.clientY);
+        edgeFlip(e.clientX, e.clientY);
     });
-    document.addEventListener('dragleave', e => { if (!e.relatedTarget) hideGhost(); });
+    document.addEventListener('dragleave', e => { if (!e.relatedTarget) { hideGhost(); stopFlip(); } });
     document.addEventListener('drop', e => {
         e.preventDefault();
-        hideGhost();
+        hideGhost(); stopFlip();
         if (!drag) { // drop esterno (mail da Outlook): lo slot lo calcoliamo qui, la mail la legge l'host
             const x = slotAt(e.clientX, e.clientY);
             if (x && dotnet) dotnet.invokeMethodAsync('External', x);
@@ -91,7 +109,8 @@ window.calendizer = (function () {
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape' && dotnet) dotnet.invokeMethodAsync('EscKey');
     });
-    document.addEventListener('dragend', () => { drag = null; hideGhost(); });
+    function endDrag() { drag = null; hideGhost(); stopFlip(); }
+    document.addEventListener('dragend', endDrag);
 
     document.addEventListener('pointerdown', e => {
         const h = e.target.closest && e.target.closest('.rz');

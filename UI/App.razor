@@ -665,6 +665,9 @@
     }
 
     [JSInvokable]
+    public void Page(int dir) => Step(dir); // trascinamento sul bordo sinistro/destro del calendario
+
+    [JSInvokable]
     public void Resize(string id, int minutes) => S.Resize(id, minutes);
 
     [JSInvokable]
