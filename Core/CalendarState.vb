@@ -313,6 +313,17 @@ Public Class CalendarState
         Return due
     End Function
 
+    ''' <summary>Posticipa l'attività di <paramref name="minutes"/> minuti (da adesso, se è già iniziata); il promemoria riparte per il nuovo orario.</summary>
+    Public Sub Snooze(id As String, minutes As Integer)
+        Dim a = Activities.FirstOrDefault(Function(x) x.Id = id)
+        If a Is Nothing Then Return
+        Dim now = DateTime.Now
+        Dim baseTime = If(a.Start > now, a.Start, now.Date.AddHours(now.Hour).AddMinutes(now.Minute))
+        a.Start = baseTime.AddMinutes(minutes)
+        a.Notified = False
+        Touch()
+    End Sub
+
     Public Sub ToggleDone(id As String)
         Dim a = Activities.FirstOrDefault(Function(x) x.Id = id)
         If a Is Nothing Then Return

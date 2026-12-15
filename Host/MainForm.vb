@@ -109,8 +109,10 @@ Public Class MainForm
     Private _popup As ReminderPopup
     Private Sub ShowReminderPopup(due As List(Of Activity))
         _popup?.Close()
-        Dim f As New ReminderPopup(due.Take(5).Select(Function(a) ($"{a.Start:HH:mm} {a.Title}", _state.ColorOf(a))), due.Count - 5)
+        Dim f As New ReminderPopup(due.Take(5).Select(Function(a) (a.Id, $"{a.Start:HH:mm} {a.Title}", _state.ColorOf(a))), due.Count - 5)
         AddHandler f.Opened, AddressOf ShowWindow
+        AddHandler f.Completed, Sub(id) If Not _state.Activities.Any(Function(a) a.Id = id AndAlso a.Done) Then _state.ToggleDone(id)
+        AddHandler f.Snoozed, AddressOf _state.Snooze
         AddHandler f.FormClosed, Sub(s, e) If _popup Is f Then _popup = Nothing
         _popup = f
         f.Show()
