@@ -58,7 +58,10 @@
         else
         {
             var days = Days();
-            <div class="grid" style="--cols:@days.Count">
+            <div class="gwrap">
+            <button class="rnd zbtn zin" title="Caselle più grandi" disabled="@(S.VisibleSlots <= 9)" @onclick="() => Zoom(-4)">+</button>
+            <button class="rnd zbtn zout" title="Caselle più piccole" disabled="@(S.VisibleSlots >= 48)" @onclick="() => Zoom(4)">−</button>
+            <div class="grid" style="--cols:@days.Count;--vis:@S.VisibleSlots">
                 <div class="head">
                     <div class="corner"></div>
                     @foreach (var d in days)
@@ -104,6 +107,7 @@
                         </div>
                     }
                 </div>
+            </div>
             </div>
         }
     </div>
@@ -641,10 +645,18 @@
     void OnChanged() => InvokeAsync(StateHasChanged);
     public void Dispose() { S.Changed -= OnChanged; self?.Dispose(); nowTick?.Dispose(); }
 
+    double? keepTop; // zoom: l'ora in cima alla griglia resta la stessa
+    async Task Zoom(int d)
+    {
+        keepTop ??= await JS.InvokeAsync<double>("calendizer.topFrac");
+        S.VisibleSlots += d;
+    }
+
     ViewMode? lastView;
     protected override async Task OnAfterRenderAsync(bool first)
     {
         if (S.View != lastView) { lastView = S.View; await JS.InvokeVoidAsync("calendizer.scrollToDay"); } // all'avvio e al cambio vista si riparte dalle 8:00
+        if (keepTop is double f) { keepTop = null; await JS.InvokeVoidAsync("calendizer.topFrac", f); }
         if (!first) return;
         self = DotNetObjectReference.Create(this);
         await JS.InvokeVoidAsync("calendizer.init", self);

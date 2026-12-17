@@ -149,9 +149,9 @@ Public Class MainForm
         menu.Items.Add("Apri", Nothing, Sub(s, e) ShowWindow())
         menu.Items.Add(_autostart)
         menu.Items.Add("Esci", Nothing, Sub(s, e)
-                                             _exiting = True
-                                             Close()
-                                         End Sub)
+                                            _exiting = True
+                                            Close()
+                                        End Sub)
         _tray.ContextMenuStrip = menu
         AddHandler _tray.DoubleClick, Sub(s, e) ShowWindow()
         AddHandler _tray.BalloonTipClicked, Sub(s, e) ShowWindow()

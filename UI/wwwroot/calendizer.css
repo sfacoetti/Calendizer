@@ -18,7 +18,7 @@ button.danger { color: #c62828; }
 .head { display: grid; grid-template-columns: 52px repeat(var(--cols), 1fr); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 2; }
 .dh { padding: 6px; text-align: center; font-weight: 600; cursor: pointer; text-transform: capitalize; }
 .dh.today { color: var(--accent); }
-.body { flex: none; height: calc((100% - 30px) * 48 / 21); min-height: 700px; display: grid; grid-template-columns: 52px repeat(var(--cols), 1fr); }
+.body { flex: none; height: calc((100% - 30px) * 48 / var(--vis, 21)); min-height: 480px; display: grid; grid-template-columns: 52px repeat(var(--cols), 1fr); }
 .times { display: flex; flex-direction: column; }
 .tl { flex: 1; min-height: 0; font-size: 11px; color: var(--muted); text-align: right; padding-right: 6px; transform: translateY(-7px); }
 .col { position: relative; display: flex; flex-direction: column; border-left: 1px solid var(--line); }
@@ -137,4 +137,10 @@ input[type=color] { width: 34px; height: 32px; padding: 2px; border: 1px solid v
 @media (max-width: 800px) { .set2 { grid-template-columns: 1fr; } }
 .setc.frame { border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: var(--bg3); }
 .setc.frame h3 { font-size: 14px; }
+/* Zoom delle caselle: + in alto a destra, − in basso a destra della griglia (fermi mentre la griglia scorre) */
+.gwrap { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.zbtn { position: absolute; right: 22px; z-index: 4; width: 28px; height: 28px; font-size: 18px; opacity: .85; }
+.zbtn.zin { top: 38px; }
+.zbtn.zout { bottom: 10px; }
+.zbtn:hover { opacity: 1; }
 .rules { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; padding-right: 4px; }

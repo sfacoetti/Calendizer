@@ -146,5 +146,12 @@ window.calendizer = (function () {
         const g = document.querySelector(".grid"), b = g && g.querySelector(".body");
         if (b) g.scrollTop = b.offsetHeight * 16 / 48;
     }
-    return { init: ref => { dotnet = ref; }, slotAt, setTheme, scrollToDay };
+    // Senza argomento: punto della giornata (0..1) in cima alla griglia; con argomento: ci riporta la griglia
+    function topFrac(f) {
+        const g = document.querySelector(".grid"), b = g && g.querySelector(".body");
+        if (!b) return 0;
+        if (f === undefined) return g.scrollTop / b.offsetHeight;
+        g.scrollTop = f * b.offsetHeight;
+    }
+    return { init: ref => { dotnet = ref; }, slotAt, setTheme, scrollToDay, topFrac };
 })();

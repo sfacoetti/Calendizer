@@ -67,6 +67,8 @@ Public Class StoreData
     Public Property HideDone As Boolean = False
     Public Property Notch As Boolean = False
     Public Property NotchDelay As Double = 1.5
+    ''' <summary>Mezz'ore visibili nella griglia senza scorrere (pulsanti + e −): meno mezz'ore = caselle più alte.</summary>
+    Public Property VisibleSlots As Integer = 21
     Public Property LastArchive As String = ""
     ''' <summary>Mese ("yyyy-MM") in cui è già stata proposta la pulizia delle attività dei mesi precedenti.</summary>
     Public Property CleanupMonth As String = ""
@@ -253,6 +255,16 @@ Public Class CalendarState
         End Get
         Set(v As Double)
             _data.NotchDelay = v
+            Touch()
+        End Set
+    End Property
+
+    Public Property VisibleSlots As Integer
+        Get
+            Return _data.VisibleSlots
+        End Get
+        Set(v As Integer)
+            _data.VisibleSlots = Math.Clamp(v, 9, 48)
             Touch()
         End Set
     End Property
